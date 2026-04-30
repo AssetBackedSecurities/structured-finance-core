@@ -1,0 +1,23 @@
+[workspace]
+members = [
+    "crates/core",
+    "crates/waterfall",
+    "crates/reporting",
+    "crates/audit",
+]
+resolver = "2"
+
+[workspace.package]
+edition = "2021"
+license = "MIT"
+repository = "https://github.com/open-rmbs-ledger/open-rmbs-ledger"
+
+[workspace.dependencies]
+chrono = { version = "0.4", features = ["serde"] }
+hex = "0.4"
+rust_decimal = { version = "1", features = ["serde"] }
+rust_decimal_macros = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+thiserror = "1"

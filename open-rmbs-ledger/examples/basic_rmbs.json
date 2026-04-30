@@ -1,0 +1,68 @@
+{
+  "id": "DEAL-2026-DEMO-1",
+  "name": "Synthetic Demo RMBS 2026-1",
+  "currency": "USD",
+  "pool": {
+    "id": "POOL-2026-DEMO-1",
+    "name": "Synthetic Residential Mortgage Pool",
+    "currency": "USD",
+    "loans": [
+      {
+        "id": "LN-001",
+        "borrower_id": "BORROWER-001",
+        "original_balance": "250000.00",
+        "current_balance": "243500.00",
+        "annual_rate": "0.0525",
+        "maturity_date": "2056-01-01",
+        "currency": "USD"
+      },
+      {
+        "id": "LN-002",
+        "borrower_id": "BORROWER-002",
+        "original_balance": "320000.00",
+        "current_balance": "315250.00",
+        "annual_rate": "0.0475",
+        "maturity_date": "2055-08-01",
+        "currency": "USD"
+      },
+      {
+        "id": "LN-003",
+        "borrower_id": "BORROWER-003",
+        "original_balance": "180000.00",
+        "current_balance": "176000.00",
+        "annual_rate": "0.0610",
+        "maturity_date": "2054-11-01",
+        "currency": "USD"
+      }
+    ]
+  },
+  "tranches": [
+    {
+      "id": "A",
+      "name": "Senior A",
+      "seniority": 1,
+      "original_balance": "550000.00",
+      "current_balance": "550000.00",
+      "coupon_rate": "0.0450",
+      "currency": "USD"
+    },
+    {
+      "id": "B",
+      "name": "Mezz B",
+      "seniority": 2,
+      "original_balance": "130000.00",
+      "current_balance": "130000.00",
+      "coupon_rate": "0.0750",
+      "currency": "USD"
+    },
+    {
+      "id": "E",
+      "name": "Equity",
+      "seniority": 3,
+      "original_balance": "54750.00",
+      "current_balance": "54750.00",
+      "coupon_rate": "0.0000",
+      "currency": "USD"
+    }
+  ]
+}
