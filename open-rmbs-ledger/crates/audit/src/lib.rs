@@ -17,4 +17,12 @@ mod tests {
         assert_eq!(sha256_hex(report), sha256_hex(report));
         assert_eq!(sha256_hex(report).len(), 64);
     }
+
+    #[test]
+    fn audit_hash_matches_known_sha256_vector() {
+        assert_eq!(
+            sha256_hex("abc"),
+            "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+        );
+    }
 }

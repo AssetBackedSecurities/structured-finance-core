@@ -65,3 +65,67 @@ pub struct Deal {
     pub tranches: Vec<Tranche>,
     pub currency: Currency,
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use chrono::NaiveDate;
+    use rust_decimal_macros::dec;
+
+    #[test]
+    fn pool_current_balance_sums_loan_balances() {
+        let pool = Pool {
+            id: "POOL-1".to_string(),
+            name: "Test Pool".to_string(),
+            loans: vec![
+                test_loan("LN-1", dec!(100000.25)),
+                test_loan("LN-2", dec!(250000.75)),
+                test_loan("LN-3", dec!(0)),
+            ],
+            currency: Currency::USD,
+        };
+
+        assert_eq!(pool.current_balance(), dec!(350001.00));
+    }
+
+    #[test]
+    fn deal_serializes_decimal_amounts_as_json_strings() {
+        let deal = Deal {
+            id: "DEAL-1".to_string(),
+            name: "Serializable Deal".to_string(),
+            pool: Pool {
+                id: "POOL-1".to_string(),
+                name: "Serializable Pool".to_string(),
+                loans: vec![test_loan("LN-1", dec!(123456.78))],
+                currency: Currency::USD,
+            },
+            tranches: vec![Tranche {
+                id: "A".to_string(),
+                name: "Senior A".to_string(),
+                seniority: 1,
+                original_balance: dec!(100000),
+                current_balance: dec!(98765.43),
+                coupon_rate: dec!(0.045),
+                currency: Currency::USD,
+            }],
+            currency: Currency::USD,
+        };
+
+        let json = serde_json::to_value(&deal).unwrap();
+
+        assert_eq!(json["pool"]["loans"][0]["current_balance"], "123456.78");
+        assert_eq!(json["tranches"][0]["coupon_rate"], "0.045");
+    }
+
+    fn test_loan(id: &str, current_balance: Decimal) -> Loan {
+        Loan {
+            id: id.to_string(),
+            borrower_id: format!("BORROWER-{id}"),
+            original_balance: current_balance,
+            current_balance,
+            annual_rate: dec!(0.05),
+            maturity_date: NaiveDate::from_ymd_opt(2056, 1, 1).unwrap(),
+            currency: Currency::USD,
+        }
+    }
+}

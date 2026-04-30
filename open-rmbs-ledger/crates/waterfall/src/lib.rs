@@ -139,6 +139,41 @@ mod tests {
         assert_eq!(senior.unpaid_principal, dec!(10000));
     }
 
+    #[test]
+    fn excess_cash_is_reported_as_remaining_cash() {
+        let deal = test_deal();
+        let result = run_waterfall(&deal, test_period(), dec!(20000)).unwrap();
+
+        assert_eq!(result.total_interest_paid, dec!(100.0000));
+        assert_eq!(result.total_principal_paid, dec!(15000));
+        assert_eq!(result.remaining_cash, dec!(4900.0000));
+    }
+
+    #[test]
+    fn negative_cash_available_is_rejected() {
+        let deal = test_deal();
+        let error = run_waterfall(&deal, test_period(), dec!(-1)).unwrap_err();
+
+        assert_eq!(error, WaterfallError::NegativeCashAvailable);
+    }
+
+    #[test]
+    fn zero_cash_records_all_amounts_as_unpaid() {
+        let deal = test_deal();
+        let result = run_waterfall(&deal, test_period(), Decimal::ZERO).unwrap();
+
+        assert_eq!(result.total_interest_paid, Decimal::ZERO);
+        assert_eq!(result.total_principal_paid, Decimal::ZERO);
+        assert_eq!(result.remaining_cash, Decimal::ZERO);
+        assert!(result
+            .payments
+            .iter()
+            .all(|payment| payment.interest_paid == Decimal::ZERO
+                && payment.principal_paid == Decimal::ZERO
+                && payment.unpaid_interest == payment.interest_due
+                && payment.unpaid_principal == payment.principal_due));
+    }
+
     fn test_deal() -> Deal {
         Deal {
             id: "DEAL-1".to_string(),

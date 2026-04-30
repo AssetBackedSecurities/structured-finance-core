@@ -13,6 +13,19 @@ This project explores a hybrid structured finance architecture:
 
 The prototype keeps borrower-level and pool-level data off-chain. Reports can be serialized and hashed, and the resulting hash can later be anchored on-chain as a tamper-evident audit reference.
 
+```mermaid
+flowchart LR
+    Inputs["Synthetic deal and pool inputs"]
+    Core["Domain models"]
+    Waterfall["Waterfall engine"]
+    Report["JSON report"]
+    Hash["SHA-256 audit hash"]
+    Chain["Future on-chain anchor"]
+
+    Inputs --> Core --> Waterfall --> Report --> Hash
+    Hash -. later .-> Chain
+```
+
 ## What This Is Not
 
 This is not a regulated securities platform, trustee system, servicer system, calculation agent, trading venue, rating model, investor disclosure product, or production financial infrastructure.

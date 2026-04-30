@@ -13,6 +13,26 @@ The prototype uses a hybrid architecture:
 
 The first version deliberately keeps all financial logic off-chain. Reports can be hashed with SHA-256, and those hashes may later be anchored on-chain without putting borrower-level or pool-level data on-chain.
 
+```mermaid
+flowchart LR
+    subgraph OffChain["Off-chain prototype"]
+        Data["Pool and deal data"]
+        Core["open-rmbs-core"]
+        Waterfall["open-rmbs-waterfall"]
+        Reporting["open-rmbs-reporting"]
+        Audit["open-rmbs-audit"]
+    end
+
+    subgraph FutureOnChain["Future on-chain layer"]
+        Registry["Note registry metadata"]
+        Hashes["Anchored report hashes"]
+    end
+
+    Data --> Core --> Waterfall --> Reporting --> Audit
+    Audit -. later .-> Hashes
+    Registry -. references .-> Hashes
+```
+
 ## Workspace
 
 The Cargo workspace contains four crates:
@@ -23,6 +43,24 @@ The Cargo workspace contains four crates:
 - `open-rmbs-audit`: SHA-256 hashing utilities for report audit artifacts.
 
 An example synthetic deal is available at `examples/basic_rmbs.json`.
+
+```mermaid
+flowchart TB
+    Root["open-rmbs-ledger workspace"]
+    Core["crates/core<br/>Domain models"]
+    Waterfall["crates/waterfall<br/>Payment engine"]
+    Reporting["crates/reporting<br/>JSON reports"]
+    Audit["crates/audit<br/>SHA-256 hashes"]
+    Example["examples/basic_rmbs.json<br/>Synthetic input data"]
+
+    Root --> Core
+    Root --> Waterfall
+    Root --> Reporting
+    Root --> Audit
+    Root --> Example
+    Waterfall --> Core
+    Reporting --> Waterfall
+```
 
 ## Financial Model
 
@@ -36,6 +74,26 @@ The initial waterfall is intentionally simple:
 4. Record unpaid interest and unpaid principal when cash is insufficient.
 
 The model is minimal by design and should be extended carefully for real-world concepts such as day-count conventions, servicing advances, trigger tests, reserve accounts, losses, delinquency status, prepayments, fees, and deal-specific priority-of-payments rules.
+
+```mermaid
+sequenceDiagram
+    participant Deal
+    participant Engine as Waterfall engine
+    participant Tranche
+    participant Report as JSON report
+    participant Audit as Audit hash
+
+    Deal->>Engine: Deal + period cash available
+    Engine->>Engine: Sort tranches by seniority
+    loop Each tranche
+        Engine->>Tranche: Pay interest due
+        Engine->>Tranche: Pay principal due
+        Engine->>Engine: Track unpaid amounts
+    end
+    Engine->>Report: WaterfallResult
+    Report->>Audit: Pretty JSON string
+    Audit-->>Report: SHA-256 hex digest
+```
 
 ## Running Tests
 

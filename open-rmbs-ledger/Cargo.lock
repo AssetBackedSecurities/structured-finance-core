@@ -367,7 +367,9 @@ version = "0.1.0"
 dependencies = [
  "chrono",
  "rust_decimal",
+ "rust_decimal_macros",
  "serde",
+ "serde_json",
 ]
 
 [[package]]
@@ -375,8 +377,10 @@ name = "open-rmbs-reporting"
 version = "0.1.0"
 dependencies = [
  "chrono",
+ "open-rmbs-core",
  "open-rmbs-waterfall",
  "rust_decimal",
+ "rust_decimal_macros",
  "serde",
  "serde_json",
  "thiserror",
